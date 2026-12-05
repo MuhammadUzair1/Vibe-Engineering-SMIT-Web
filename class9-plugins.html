@@ -1,0 +1,557 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plugins & your setup · Vibe Engineering — SMIT</title>
+<meta name="description" content="Plugins bundle MCP, skills and commands — plus the decision rule for MCP vs Skills vs Plugins.">
+<script id="ve-theme-init">try{var t=localStorage.getItem("ve-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script><style>
+:root{
+  --violet-50:#f5f3ff; --violet-100:#ede9fe; --violet-200:#ddd6fe; --violet-300:#c4b5fd;
+  --violet-400:#a78bfa; --violet-500:#8b5cf6; --violet-600:#7c3aed; --violet-700:#6d28d9;
+  --violet-800:#5b21b6; --violet-900:#4c1d95;
+  --amber-300:#fcd34d; --amber-400:#fbbf24; --amber-500:#f59e0b; --amber-600:#d97706;
+  --em:#10b981; --em-d:#047857; --rose:#e11d48; --rose-d:#9f1239;
+
+  --bg:#faf9fc; --plane:#f2eff8; --surface:#ffffff; --surface-2:#faf8fe;
+  --ink:#17141f; --ink-2:#4a4658; --muted:#7c7790; --hair:#e7e2f0; --hair-2:#efeaf7;
+  --brand:var(--violet-700); --brand-soft:var(--violet-100); --brand-ink:var(--violet-800);
+  --accent:var(--amber-500);
+  --shadow-sm:0 1px 2px rgba(24,16,44,.06),0 1px 3px rgba(24,16,44,.05);
+  --shadow-md:0 6px 24px -8px rgba(60,30,110,.22),0 2px 8px -3px rgba(60,30,110,.12);
+  --shadow-lg:0 24px 60px -18px rgba(60,20,120,.34);
+  --r:14px; --r-lg:20px; --maxw:1180px;
+  --code-bg:#1c162b; --code-ink:#e9e3fb;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0c0a12; --plane:#0a0810; --surface:#151122; --surface-2:#191428;
+  --ink:#f4f1fb; --ink-2:#c3bcd6; --muted:#918aa8; --hair:#2a2340; --hair-2:#231d36;
+  --brand:var(--violet-400); --brand-soft:#241a3d; --brand-ink:var(--violet-200);
+  --accent:var(--amber-400);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4); --shadow-md:0 8px 30px -10px rgba(0,0,0,.6);
+  --shadow-lg:0 30px 70px -20px rgba(0,0,0,.7);
+  --code-bg:#0f0b1a; --code-ink:#e9e3fb;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{
+  margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.65;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%}
+
+/* ---------- header ---------- */
+.site-head{
+  position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 82%,transparent);
+  backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--hair);
+}
+.site-head .bar{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:18px;
+  padding:12px 22px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.02em;
+  color:var(--ink);white-space:nowrap}
+.brand .glyph{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--violet-600),var(--violet-800));color:#fff;
+  font-size:15px;box-shadow:0 4px 12px -3px rgba(109,40,217,.6)}
+.brand small{display:block;font-weight:600;font-size:11px;color:var(--muted);letter-spacing:.02em}
+.head-nav{margin-left:auto;display:flex;gap:4px;align-items:center}
+.head-nav a{padding:7px 12px;border-radius:9px;font-weight:650;font-size:14px;color:var(--ink-2)}
+.head-nav a:hover{background:var(--brand-soft);color:var(--brand-ink);text-decoration:none}
+.head-nav a.active{background:var(--brand);color:#fff}
+.icon-btn{border:1px solid var(--hair);background:var(--surface);color:var(--ink-2);
+  width:38px;height:38px;border-radius:10px;cursor:pointer;display:grid;place-items:center;
+  font-size:17px;transition:.15s}
+.icon-btn:hover{border-color:var(--brand);color:var(--brand)}
+.menu-btn{display:none}
+@media(max-width:900px){
+  .head-nav{display:none}
+  .menu-btn{display:grid}
+}
+
+/* ---------- layout ---------- */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+.layout{display:grid;grid-template-columns:238px minmax(0,1fr);gap:44px;
+  max-width:var(--maxw);margin:0 auto;padding:0 22px}
+.side{position:sticky;top:84px;align-self:start;height:calc(100vh - 96px);overflow:auto;
+  padding:26px 0 40px;font-size:13.5px}
+.side::-webkit-scrollbar{width:8px}.side::-webkit-scrollbar-thumb{background:var(--hair);border-radius:8px}
+.side .grp{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--muted);margin:18px 0 8px}
+.side a{display:block;padding:6px 12px;border-radius:8px;color:var(--ink-2);font-weight:600;
+  border-left:2px solid transparent}
+.side a:hover{background:var(--brand-soft);text-decoration:none;color:var(--brand-ink)}
+.side a.active{color:var(--brand);background:var(--brand-soft);border-left-color:var(--brand)}
+.side .toc a{font-weight:550;color:var(--muted);padding:5px 12px}
+.side .toc a.here{color:var(--brand)}
+main{padding:30px 0 90px;min-width:0}
+.content{max-width:760px}
+@media(max-width:900px){.layout{grid-template-columns:1fr;gap:0}.side{display:none}}
+
+/* ---------- hero ---------- */
+.daybadge{display:inline-flex;align-items:center;gap:8px;font-weight:750;font-size:12.5px;
+  letter-spacing:.05em;text-transform:uppercase;padding:6px 13px;border-radius:999px;
+  background:var(--brand-soft);color:var(--brand-ink)}
+.daybadge.d2{background:#fde6c8;color:#8a5a00}
+:root[data-theme=dark] .daybadge.d2{background:#3a2c0d;color:var(--amber-300)}
+.daybadge.d3{background:#d3f5e6;color:#06603f}
+:root[data-theme=dark] .daybadge.d3{background:#0c3327;color:#54e0aa}
+.daybadge.d4{background:#e4ecfb;color:#1e4fa3}
+:root[data-theme=dark] .daybadge.d4{background:#0e1a30;color:#7db0f4}
+.daybadge.lab{background:#111;color:#fff}
+:root[data-theme=dark] .daybadge.lab{background:#2a2340;color:#fff}
+h1.page{font-size:clamp(30px,4.6vw,46px);line-height:1.06;letter-spacing:-.03em;font-weight:820;
+  margin:16px 0 12px}
+.lede{font-size:19px;color:var(--ink-2);max-width:64ch;margin:0 0 14px}
+.meta{display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:14px;font-weight:600;
+  padding:14px 0 4px;border-top:1px solid var(--hair);margin-top:22px}
+.meta b{color:var(--ink-2)}
+
+/* ---------- typography ---------- */
+.content h2{font-size:27px;letter-spacing:-.02em;font-weight:780;margin:52px 0 6px;scroll-margin-top:84px}
+.content h2 .num{color:var(--brand);font-variant-numeric:tabular-nums;margin-right:10px;font-weight:800}
+.content h3{font-size:19.5px;font-weight:720;margin:32px 0 4px;letter-spacing:-.01em}
+.content p{margin:14px 0}
+.content ul,.content ol{margin:14px 0;padding-left:22px}
+.content li{margin:7px 0}
+.content li::marker{color:var(--brand)}
+.rule{height:1px;background:var(--hair);border:0;margin:40px 0}
+strong{font-weight:720;color:var(--ink)}
+.subtle{color:var(--muted)}
+mark{background:linear-gradient(transparent 58%,var(--amber-300) 58%);color:inherit;padding:0 1px}
+:root[data-theme=dark] mark{background:linear-gradient(transparent 58%,rgba(251,191,36,.45) 58%)}
+
+/* ---------- callouts ---------- */
+.call{border-radius:var(--r);padding:18px 20px 18px 52px;margin:24px 0;position:relative;
+  background:var(--surface);border:1px solid var(--hair);box-shadow:var(--shadow-sm);font-size:15.5px}
+.call:before{position:absolute;left:16px;top:17px;font-size:20px;line-height:1}
+.call .t{font-weight:780;letter-spacing:-.01em;margin:0 0 3px;font-size:15px}
+.call p:first-of-type{margin-top:0}.call p:last-child{margin-bottom:0}
+.call.idea{background:var(--brand-soft);border-color:transparent}
+.call.idea:before{content:"💡"}.call.idea .t{color:var(--brand-ink)}
+.call.warn{background:#fff5e6;border-color:#f6e3bf}.call.warn:before{content:"⚠️"}.call.warn .t{color:#9a6100}
+:root[data-theme=dark] .call.warn{background:#2c2109;border-color:#4a3813}:root[data-theme=dark] .call.warn .t{color:var(--amber-300)}
+.call.tip{background:#e9f9f1;border-color:#c4ebd8}.call.tip:before{content:"✅"}.call.tip .t{color:#06603f}
+:root[data-theme=dark] .call.tip{background:#0c2a20;border-color:#124534}:root[data-theme=dark] .call.tip .t{color:#54e0aa}
+.call.def{background:var(--surface-2)}.call.def:before{content:"📘"}.call.def .t{color:var(--brand)}
+.call.quote{background:var(--surface);border-left:4px solid var(--brand);padding-left:22px}
+.call.quote:before{content:""}
+.call.money{background:#eef4ff;border-color:#cfe0fb}.call.money:before{content:"💳"}.call.money .t{color:#1e4fa3}
+:root[data-theme=dark] .call.money{background:#0e1a30;border-color:#1b3358}:root[data-theme=dark] .call.money .t{color:#7db0f4}
+
+/* ---------- tweet card ---------- */
+.tweet{border:1px solid var(--hair);border-radius:var(--r-lg);padding:20px 22px;margin:26px 0;
+  background:var(--surface);box-shadow:var(--shadow-md)}
+.tweet .who{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.tweet .av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#6d28d9,#0ea5e9);
+  color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.tweet .name{font-weight:780;line-height:1.15}
+.tweet .handle{color:var(--muted);font-size:13.5px}
+.tweet .body{font-size:16.5px;line-height:1.55}
+.tweet .bird{margin-left:auto;color:#1d9bf0;font-size:20px}
+
+/* ---------- cards ---------- */
+.grid{display:grid;gap:16px;margin:24px 0}
+.grid.c2{grid-template-columns:repeat(2,1fr)}
+.grid.c3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:640px){.grid.c2,.grid.c3{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--hair);border-radius:var(--r);padding:18px 18px;
+  box-shadow:var(--shadow-sm)}
+.card h4{margin:0 0 5px;font-size:16px;font-weight:730;letter-spacing:-.01em}
+.card p{margin:0;color:var(--ink-2);font-size:14.5px}
+.card .k{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);margin-bottom:8px}
+.card.hl{background:linear-gradient(160deg,var(--violet-700),var(--violet-900));color:#fff;border:0}
+.card.hl h4,.card.hl p,.card.hl .k{color:#fff}.card.hl .k{color:var(--amber-300)}
+
+/* ---------- code ---------- */
+.code{background:var(--code-bg);border-radius:var(--r);margin:22px 0;overflow:hidden;
+  box-shadow:var(--shadow-md);border:1px solid rgba(255,255,255,.06)}
+.code .cbar{display:flex;align-items:center;gap:8px;padding:10px 14px;
+  background:rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.07)}
+.code .dot{width:11px;height:11px;border-radius:50%}
+.code .dot.r{background:#ff5f57}.code .dot.y{background:#febc2e}.code .dot.g{background:#28c840}
+.code .fname{margin-left:8px;color:#b9aee0;font-size:12.5px;font-weight:600;font-family:ui-monospace,monospace}
+.code pre{margin:0;padding:16px 18px;overflow:auto;color:var(--code-ink);
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6}
+.code pre .c{color:#8a7fb0}.code pre .h{color:#c4b5fd;font-weight:700}
+.code pre .s{color:#fcd34d}.code pre .k{color:#7dd3fc}.code pre .g{color:#6ee7b7}
+.term{background:#0d0a17}.term .fname{color:#7dd3fc}
+kbd{font-family:ui-monospace,monospace;font-size:.82em;background:var(--surface-2);
+  border:1px solid var(--hair);border-bottom-width:2px;border-radius:6px;padding:1px 7px;color:var(--ink)}
+code.inl{font-family:ui-monospace,monospace;font-size:.86em;background:var(--brand-soft);
+  color:var(--brand-ink);padding:1.5px 6px;border-radius:6px}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:26px 0;display:grid;gap:14px}
+.step{background:var(--surface);border:1px solid var(--hair);border-radius:var(--r);
+  padding:18px 20px 18px 62px;position:relative;box-shadow:var(--shadow-sm)}
+.step:before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:16px;
+  width:32px;height:32px;border-radius:9px;background:var(--brand);color:#fff;font-weight:800;
+  display:grid;place-items:center;font-size:15px;box-shadow:0 4px 10px -3px rgba(109,40,217,.6)}
+.step h4{margin:0 0 4px;font-size:16.5px;font-weight:730}
+.step .time{float:right;font-size:12px;font-weight:750;color:var(--brand);background:var(--brand-soft);
+  padding:3px 9px;border-radius:999px}
+.step p{margin:8px 0 0;font-size:14.5px;color:var(--ink-2)}
+
+/* ---------- table ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:24px 0;font-size:14.5px;
+  border:1px solid var(--hair);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm)}
+.tbl th{background:var(--surface-2);text-align:left;font-weight:750;padding:12px 14px;
+  border-bottom:1px solid var(--hair);font-size:13px;letter-spacing:.02em}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hair-2);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover{background:var(--surface-2)}
+.tag{display:inline-block;font-size:11.5px;font-weight:750;padding:2px 9px;border-radius:999px;
+  background:var(--brand-soft);color:var(--brand-ink)}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:linear-gradient(165deg,var(--surface),var(--surface-2));
+  border:1px solid var(--hair);border-radius:var(--r-lg);padding:24px 26px;margin:44px 0 10px;
+  box-shadow:var(--shadow-md)}
+.takeaways h3{margin:0 0 10px;font-size:18px;display:flex;align-items:center;gap:9px}
+.takeaways h3 .p{width:26px;height:26px;border-radius:8px;background:var(--brand);color:#fff;
+  display:grid;place-items:center;font-size:14px}
+.takeaways ul{margin:0;padding-left:4px;list-style:none}
+.takeaways li{padding-left:28px;position:relative;margin:9px 0}
+.takeaways li:before{content:"→";position:absolute;left:2px;color:var(--brand);font-weight:800}
+
+/* ---------- prev/next ---------- */
+.pager{display:flex;gap:14px;margin-top:56px;border-top:1px solid var(--hair);padding-top:26px}
+.pager a{flex:1;border:1px solid var(--hair);border-radius:var(--r);padding:14px 18px;background:var(--surface);
+  box-shadow:var(--shadow-sm);transition:.15s}
+.pager a:hover{border-color:var(--brand);text-decoration:none;transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.pager .l{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.pager .t{font-weight:730;color:var(--ink);margin-top:3px}
+.pager .nx{text-align:right}
+
+/* ---------- misc ---------- */
+.pill-row{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.pill{font-size:13px;font-weight:650;padding:6px 12px;border-radius:999px;background:var(--surface);
+  border:1px solid var(--hair);color:var(--ink-2)}
+.footer{max-width:var(--maxw);margin:0 auto;padding:30px 22px 50px;color:var(--muted);font-size:13.5px;
+  border-top:1px solid var(--hair)}
+.footlinks{display:inline-flex;flex-wrap:wrap;gap:16px;margin-top:10px}
+.footlinks a{font-weight:650}
+.anchor{color:var(--muted);opacity:0;margin-left:8px;font-weight:500;text-decoration:none}
+h2:hover .anchor{opacity:1}
+.diagram{background:var(--surface);border:1px solid var(--hair);border-radius:var(--r-lg);
+  padding:22px;margin:26px 0;box-shadow:var(--shadow-sm)}
+.diagram .cap{color:var(--muted);font-size:13px;text-align:center;margin-top:12px;font-weight:600}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+.daybadge.d5{background:#fbe0ea;color:#9f1239}
+:root[data-theme=dark] .daybadge.d5{background:#3a0f1e;color:#f7789f}
+
+.daybadge.d6{background:#fde4c0;color:#8a5300}:root[data-theme=dark] .daybadge.d6{background:#3a2a0b;color:#fcc858}.daybadge.d7{background:#ece7ff;color:#5b21b6}:root[data-theme=dark] .daybadge.d7{background:#241a3d;color:#c4b5fd}
+
+.daybadge.d10{background:#cdf3ee;color:#0b5f57}:root[data-theme=dark] .daybadge.d10{background:#07302c;color:#5ed9cd}
+.daybadge.d11{background:#e2e0ff;color:#3f34b5}:root[data-theme=dark] .daybadge.d11{background:#191537;color:#b0a6f7}
+/*chrome:start*/
+/* ---------- header (generated by scripts/build_chrome.py) ---------- */
+.site-head{position:sticky;top:0;z-index:60;border-bottom:1px solid var(--hair);
+  background:color-mix(in srgb,var(--bg) 86%,transparent);
+  -webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px)}
+.site-head .bar{position:relative;max-width:var(--maxw);margin:0 auto;height:64px;padding:0 22px;
+  display:flex;align-items:center;gap:20px}
+.brand{display:flex;align-items:center;gap:11px;color:var(--ink);text-decoration:none!important;white-space:nowrap}
+.brand .glyph{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(140deg,var(--violet-500),var(--violet-800));color:#fff;
+  box-shadow:0 6px 14px -6px rgba(109,40,217,.7),inset 0 1px 0 rgba(255,255,255,.25)}
+.brand .glyph svg{width:19px;height:19px}
+.brand-text{display:flex;flex-direction:column;line-height:1.12}
+.brand-text b{font-size:15.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.brand-text small{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-top:3px}
+.head-nav{margin-left:auto;display:flex;align-items:center;gap:2px}
+.head-nav>a,.head-nav .dd-btn{position:relative;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px;
+  border:0;border-radius:9px;background:none;font:inherit;font-size:14px;font-weight:620;color:var(--ink-2);
+  cursor:pointer;text-decoration:none;transition:background .15s,color .15s}
+.head-nav>a.active,.head-nav .dd-btn.active{color:var(--brand);background:none}
+.head-nav>a:hover,.head-nav .dd-btn:hover,.dd.open .dd-btn{background:var(--plane);color:var(--ink);text-decoration:none}
+.head-nav>a.active:after,.head-nav .dd-btn.active:after{content:"";position:absolute;left:13px;right:13px;bottom:-13px;
+  height:2px;border-radius:2px;background:var(--brand)}
+.head-nav .ext{font-size:12px;opacity:.6}
+.dd-btn svg{width:14px;height:14px;transition:transform .2s}
+.dd.open .dd-btn svg{transform:rotate(180deg)}
+.dd-panel{position:absolute;top:100%;left:22px;right:22px;margin-top:8px;padding:8px;border-radius:16px;
+  background:var(--surface);border:1px solid var(--hair);box-shadow:var(--shadow-lg);
+  opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .18s,transform .18s,visibility .18s}
+.dd.open .dd-panel{opacity:1;visibility:visible;transform:none}
+.dd-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px 14px;
+  border-bottom:1px solid var(--hair-2);margin-bottom:6px}
+.dd-head b{display:block;font-size:15px;letter-spacing:-.01em}
+.dd-head span{font-size:12.5px;color:var(--muted);font-weight:600}
+.head-nav .dd-head a{padding:0;background:none;font-size:13.5px;font-weight:700}
+.dd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.head-nav .dd-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:11px;color:var(--ink);text-decoration:none!important}
+.head-nav .dd-item:hover{background:var(--plane)}
+.dd-item .n{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:12.5px;font-weight:800;
+  font-variant-numeric:tabular-nums;background:var(--brand-soft);color:var(--brand-ink)}
+.dd-item .tx{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.dd-item b{font-size:14px;font-weight:700;letter-spacing:-.01em}
+.dd-item small{font-size:12px;color:var(--muted);font-weight:600}
+.head-nav .dd-item.on{background:var(--brand-soft)}
+.dd-item.on .n{background:var(--brand);color:#fff}
+.head-actions{display:flex;align-items:center;gap:8px;padding-left:16px;border-left:1px solid var(--hair)}
+.here-pill{font-size:12px;font-weight:750;letter-spacing:.03em;padding:5px 10px;border-radius:999px;
+  background:var(--brand-soft);color:var(--brand-ink);white-space:nowrap}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--hair);background:var(--surface);
+  color:var(--ink-2);display:grid;place-items:center;cursor:pointer;transition:border-color .15s,color .15s;padding:0}
+.icon-btn:hover{border-color:var(--brand);color:var(--brand);text-decoration:none}
+.icon-btn svg{width:18px;height:18px}
+.i-sun,.i-close{display:none}
+:root[data-theme=dark] .i-sun{display:block}:root[data-theme=dark] .i-moon{display:none}
+.menu-btn{display:none}
+.menu-btn.open .i-close{display:block}.menu-btn.open .i-menu{display:none}
+.prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none}
+#prog{height:2px;width:0;background:linear-gradient(90deg,var(--violet-600),var(--amber-400))}
+.mnav{display:none;max-height:calc(100vh - 65px);overflow:auto;padding:6px 22px 28px;border-top:1px solid var(--hair);
+  background:var(--bg);font-size:14px}
+.mnav.open{display:block}
+.mnav .grp{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px}
+.mnav a{display:block;padding:8px 12px;border-radius:8px;color:var(--ink-2);font-weight:600}
+.mnav a:hover{background:var(--brand-soft);color:var(--brand-ink);text-decoration:none}
+.mnav a.active{color:var(--brand);background:var(--brand-soft)}
+.side{top:65px;height:calc(100vh - 65px)}
+.side .grp{line-height:1.35}
+html{scroll-padding-top:80px}
+@media(max-width:1040px){.here-pill{display:none}.dd-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){
+  .head-nav{display:none}.menu-btn{display:grid}
+  .head-actions{margin-left:auto;padding-left:0;border-left:0}
+}
+@media(max-width:460px){.brand-text small{display:none}.gh-btn{display:none}}
+
+/* ---------- footer ---------- */
+.footer{display:none}
+.site-foot{margin-top:40px;border-top:1px solid var(--hair);background:var(--plane);font-size:14px}
+.foot-inner{max-width:var(--maxw);margin:0 auto;padding:52px 22px 40px;display:grid;
+  grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px}
+.foot-brand p{color:var(--muted);margin:16px 0 18px;max-width:36ch;line-height:1.6}
+.foot-social{display:flex;gap:8px}
+.foot-col h5{margin:6px 0 14px;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.foot-col a{display:flex;gap:10px;align-items:baseline;padding:5px 0;color:var(--ink-2);font-weight:550}
+.foot-col a span{font-size:11.5px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;min-width:18px}
+.foot-col a:hover{color:var(--brand);text-decoration:none}
+.foot-bottom{border-top:1px solid var(--hair)}
+.foot-bottom-in{max-width:var(--maxw);margin:0 auto;padding:18px 22px 22px;display:flex;flex-wrap:wrap;gap:8px 24px;
+  align-items:center;justify-content:space-between;color:var(--muted);font-size:13px}
+.foot-bottom-in strong{color:var(--ink-2)}
+.totop{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.totop svg{width:14px;height:14px}
+@media(max-width:900px){.foot-inner{grid-template-columns:1fr 1fr}.foot-brand{grid-column:1/-1}}
+@media(max-width:520px){.foot-inner{grid-template-columns:1fr;gap:30px}.foot-col:nth-child(3){margin-top:-30px}.foot-col:nth-child(3) h5{display:none}}
+
+/* ---------- class badges ---------- */
+.daybadge.d14{background:#e3e8f0;color:#1f2a3d}
+:root[data-theme=dark] .daybadge.d14{background:#1b2230;color:#b8c6dc}
+/*chrome:end*/
+</style></head><body><header class="site-head" id="top">
+  <div class="bar">
+    <a class="brand" href="index.html" aria-label="Vibe Engineering — course home">
+      <span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="m15.5 7 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="m13.2 4.5-2.4 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".75"/></svg></span>
+      <span class="brand-text"><b>Vibe Engineering</b><small>SMIT &middot; AI Agentic Engineering</small></span>
+    </a>
+    <nav class="head-nav" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <div class="dd" id="dd">
+        <button class="dd-btn active" id="ddBtn" aria-expanded="false" aria-controls="ddPanel">Curriculum <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="dd-panel" id="ddPanel" role="menu">
+          <div class="dd-head"><div><b>Course curriculum</b><span>14 classes &middot; 64 lessons &middot; 2 labs</span></div><a href="index.html#map">View course map &rarr;</a></div>
+          <div class="dd-grid"><a class="dd-item" href="class2-welcome.html"><span class="n">02</span><span class="tx"><b>Orientation &amp; first build</b><small>Class 2 &middot; 3 lessons</small></span></a><a class="dd-item" href="class3-how-llms-work.html"><span class="n">03</span><span class="tx"><b>How LLMs really work</b><small>Class 3 &middot; 3 lessons</small></span></a><a class="dd-item" href="class4-tooling-setup.html"><span class="n">04</span><span class="tx"><b>Your first real build</b><small>Class 4 &middot; 2 lessons</small></span></a><a class="dd-item" href="class5-git-basics.html"><span class="n">05</span><span class="tx"><b>Git, GitHub &amp; deployment</b><small>Class 5 &middot; 5 lessons</small></span></a><a class="dd-item" href="class6-model-choice.html"><span class="n">06</span><span class="tx"><b>Model choice &amp; the YOLO build</b><small>Class 6 &middot; 5 lessons</small></span></a><a class="dd-item" href="class7-rise-of-claude-code.html"><span class="n">07</span><span class="tx"><b>Meet Claude Code</b><small>Class 7 &middot; 4 lessons</small></span></a><a class="dd-item" href="class8-commands.html"><span class="n">08</span><span class="tx"><b>Commands &amp; autonomy</b><small>Class 8 &middot; 4 lessons</small></span></a><a class="dd-item on" href="class9-big-three.html"><span class="n">09</span><span class="tx"><b>MCP, Skills &amp; Plugins</b><small>Class 9 &middot; 6 lessons</small></span></a><a class="dd-item" href="class10-workflow-jira-setup.html"><span class="n">10</span><span class="tx"><b>Jira → PR workflow</b><small>Class 10 &middot; 6 lessons</small></span></a><a class="dd-item" href="class11-saas-setup.html"><span class="n">11</span><span class="tx"><b>Build a real SaaS</b><small>Class 11 &middot; 6 lessons</small></span></a><a class="dd-item" href="class12-recap-journey.html"><span class="n">12</span><span class="tx"><b>Revision &amp; recap</b><small>Class 12 &middot; 4 lessons</small></span></a><a class="dd-item" href="class13-controlled-chaos.html"><span class="n">13</span><span class="tx"><b>Sub-agents, hooks &amp; plugins</b><small>Class 13 &middot; 6 lessons</small></span></a><a class="dd-item" href="class14-sandboxing-intro.html"><span class="n">14</span><span class="tx"><b>Sandboxing &amp; cloud</b><small>Class 14 &middot; 5 lessons</small></span></a><a class="dd-item" href="class15-recap-demo.html"><span class="n">15</span><span class="tx"><b>Big repos &amp; the frontier</b><small>Class 15 &middot; 5 lessons</small></span></a></div>
+        </div>
+      </div>
+      <a href="lab1-first-prompt.html">Labs</a>
+      <a href="https://github.com/MuhammadUzair1/Vibe-Engineering-SMIT" target="_blank" rel="noopener">Resources <span class="ext">&#8599;</span></a>
+    </nav>
+    <div class="head-actions">
+      <span class="here-pill">Class 9</span>
+      <a class="icon-btn gh-btn" href="https://github.com/MuhammadUzair1/Vibe-Engineering-SMIT" target="_blank" rel="noopener" aria-label="Course repository on GitHub" title="Course repository on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+      <button class="icon-btn" id="themeBtn" title="Toggle light / dark" aria-label="Toggle light or dark theme"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.1A8.5 8.5 0 0 1 9.9 3.5a8.5 8.5 0 1 0 10.6 10.6Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><svg class="i-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+  <div class="prog" aria-hidden="true"><div id="prog"></div></div>
+  <div id="mnav" class="mnav"><div class="grp">Home</div><a class="" href="index.html">Course home</a><div class="grp">Class 2 &middot; Orientation &amp; first build</div><a class="" href="class2-welcome.html">2.1 Welcome &amp; first build</a><a class="" href="class2-missing-manual.html">2.2 The Missing Manual</a><a class="" href="class2-eight-stages.html">2.3 Eight stages &amp; cost</a><div class="grp">Class 3 &middot; How LLMs really work</div><a class="" href="class3-how-llms-work.html">3.1 How LLMs work</a><a class="" href="class3-context-engineering.html">3.2 Context engineering</a><a class="" href="class3-workflows.html">3.3 Workflows &amp; models</a><div class="grp">Class 4 &middot; Your first real build</div><a class="" href="class4-tooling-setup.html">4.1 Tools &amp; agents.md</a><a class="" href="class4-kanban-build.html">4.2 Build the Kanban app</a><div class="grp">Class 5 &middot; Git, GitHub &amp; deployment</div><a class="" href="class5-git-basics.html">5.1 Git fundamentals</a><a class="" href="class5-github.html">5.2 GitHub &amp; pull requests</a><a class="" href="class5-vercel.html">5.3 Deploying to Vercel</a><a class="" href="class5-aws.html">5.4 Deploying to AWS</a><a class="" href="class5-recap.html">5.5 Choosing a host &amp; cheat-sheet</a><div class="grp">Class 6 &middot; Model choice &amp; the YOLO build</div><a class="" href="class6-model-choice.html">6.1 Choosing your model</a><a class="" href="class6-be-the-boss.html">6.2 Be the boss</a><a class="" href="class6-openrouter.html">6.3 Responsible YOLO</a><a class="" href="class6-yolo-build.html">6.4 The YOLO build</a><a class="" href="class6-karpathy-mvp.html">6.5 Karpathy &amp; the MVP</a><div class="grp">Class 7 &middot; Meet Claude Code</div><a class="" href="class7-rise-of-claude-code.html">7.1 The rise of Claude Code</a><a class="" href="class7-cli-basics.html">7.2 CLI: init, context, testing</a><a class="" href="class7-opencode.html">7.3 OpenCode &amp; free models</a><a class="" href="class7-providers.html">7.4 AMP, OpenRouter &amp; Ollama</a><div class="grp">Class 8 &middot; Commands &amp; autonomy</div><a class="" href="class8-commands.html">8.1 Commands, shortcuts &amp; config</a><a class="" href="class8-sessions-git.html">8.2 Sessions, checkpoints &amp; Git</a><a class="" href="class8-rewind-yolo.html">8.3 Rewind &amp; YOLO mode</a><a class="" href="class8-ralph-loops.html">8.4 Ralph Loops</a><div class="grp">Class 9 &middot; MCP, Skills &amp; Plugins</div><a class="" href="class9-big-three.html">9.1 The big three &amp; tools</a><a class="" href="class9-mcp-explained.html">9.2 MCP under the hood</a><a class="" href="class9-adding-mcp.html">9.3 Adding MCP servers</a><a class="" href="class9-skills.html">9.4 Skills — a simpler way</a><a class="" href="class9-skills-marketplaces.html">9.5 Skills marketplaces &amp; Agent Browser</a><a class="active" href="class9-plugins.html">9.6 Plugins &amp; your setup</a><div class="grp">Class 10 &middot; Jira → PR workflow</div><a class="" href="class10-workflow-jira-setup.html">10.1 Workflow &amp; Jira setup</a><a class="" href="class10-jira-mcp.html">10.2 Connecting Jira (MCP)</a><a class="" href="class10-github-mcp.html">10.3 GitHub repo, token &amp; MCP</a><a class="" href="class10-featuredev-plugin.html">10.4 FeatureDev &amp; the 7 stages</a><a class="" href="class10-jira-to-pr.html">10.5 Autonomy: Jira to PR</a><a class="" href="class10-debugging.html">10.6 Debugging strategies</a><div class="grp">Class 11 &middot; Build a real SaaS</div><a class="" href="class11-saas-setup.html">11.1 The SaaS blueprint</a><a class="" href="class11-claudemd-skills.html">11.2 CLAUDE.md &amp; a custom skill</a><a class="" href="class11-jira-tickets.html">11.3 Planning V1 tickets</a><a class="" href="class11-building-features.html">11.4 Building features</a><a class="" href="class11-testing-cerebras.html">11.5 Testing with Cerebras</a><a class="" href="class11-final-demo.html">11.6 Multi-user, polish &amp; victory</a><div class="grp">Class 12 &middot; Revision &amp; recap</div><a class="" href="class12-recap-journey.html">12.1 The journey so far</a><a class="" href="class12-foundations.html">12.2 Foundations recap</a><a class="" href="class12-pro-toolkit.html">12.3 The pro toolkit</a><a class="" href="class12-workflow-cheatsheet.html">12.4 Workflow &amp; cheat-sheet</a><div class="grp">Class 13 &middot; Sub-agents, hooks &amp; plugins</div><a class="" href="class13-controlled-chaos.html">13.1 Controlled chaos</a><a class="" href="class13-finally-project.html">13.2 The FiNALLY project</a><a class="" href="class13-slash-commands.html">13.3 Custom slash commands</a><a class="" href="class13-subagents.html">13.4 Agents &amp; sub-agents</a><a class="" href="class13-hooks.html">13.5 Hooks &amp; events</a><a class="" href="class13-plugins-marketplaces.html">13.6 Plugins &amp; marketplaces</a><div class="grp">Class 14 &middot; Sandboxing &amp; cloud</div><a class="" href="class14-sandboxing-intro.html">14.1 Sandboxing &amp; why it’s juicy</a><a class="" href="class14-native-sandbox.html">14.2 The native sandbox</a><a class="" href="class14-claude-on-web.html">14.3 Claude Code on the Web</a><a class="" href="class14-sprites.html">14.4 Sprites.dev sandboxes</a><a class="" href="class14-recap-cheatsheet.html">14.5 Recap &amp; cheat-sheet</a><div class="grp">Class 15 &middot; Big repos &amp; the frontier</div><a class="" href="class15-recap-demo.html">15.1 Recap &amp; the zero-shot demo</a><a class="" href="class15-large-codebases.html">15.2 Large team codebases</a><a class="" href="class15-agent-sdk.html">15.3 The Agent SDK</a><a class="" href="class15-cowork.html">15.4 Claude Cowork</a><a class="" href="class15-openclaw.html">15.5 OpenClaw sidekick</a><div class="grp">Labs</div><a class="" href="lab1-first-prompt.html">Lab 1 · One prompt, one app</a><a class="" href="lab2-kanban-agents-md.html">Lab 2 · agents.md + YOLO</a></div>
+</header>
+<div class="layout"><aside class="side"><nav><div class="grp">Home</div><a class="" href="index.html">Course home</a><div class="grp">Class 2 &middot; Orientation &amp; first build</div><a class="" href="class2-welcome.html">2.1 Welcome &amp; first build</a><a class="" href="class2-missing-manual.html">2.2 The Missing Manual</a><a class="" href="class2-eight-stages.html">2.3 Eight stages &amp; cost</a><div class="grp">Class 3 &middot; How LLMs really work</div><a class="" href="class3-how-llms-work.html">3.1 How LLMs work</a><a class="" href="class3-context-engineering.html">3.2 Context engineering</a><a class="" href="class3-workflows.html">3.3 Workflows &amp; models</a><div class="grp">Class 4 &middot; Your first real build</div><a class="" href="class4-tooling-setup.html">4.1 Tools &amp; agents.md</a><a class="" href="class4-kanban-build.html">4.2 Build the Kanban app</a><div class="grp">Class 5 &middot; Git, GitHub &amp; deployment</div><a class="" href="class5-git-basics.html">5.1 Git fundamentals</a><a class="" href="class5-github.html">5.2 GitHub &amp; pull requests</a><a class="" href="class5-vercel.html">5.3 Deploying to Vercel</a><a class="" href="class5-aws.html">5.4 Deploying to AWS</a><a class="" href="class5-recap.html">5.5 Choosing a host &amp; cheat-sheet</a><div class="grp">Class 6 &middot; Model choice &amp; the YOLO build</div><a class="" href="class6-model-choice.html">6.1 Choosing your model</a><a class="" href="class6-be-the-boss.html">6.2 Be the boss</a><a class="" href="class6-openrouter.html">6.3 Responsible YOLO</a><a class="" href="class6-yolo-build.html">6.4 The YOLO build</a><a class="" href="class6-karpathy-mvp.html">6.5 Karpathy &amp; the MVP</a><div class="grp">Class 7 &middot; Meet Claude Code</div><a class="" href="class7-rise-of-claude-code.html">7.1 The rise of Claude Code</a><a class="" href="class7-cli-basics.html">7.2 CLI: init, context, testing</a><a class="" href="class7-opencode.html">7.3 OpenCode &amp; free models</a><a class="" href="class7-providers.html">7.4 AMP, OpenRouter &amp; Ollama</a><div class="grp">Class 8 &middot; Commands &amp; autonomy</div><a class="" href="class8-commands.html">8.1 Commands, shortcuts &amp; config</a><a class="" href="class8-sessions-git.html">8.2 Sessions, checkpoints &amp; Git</a><a class="" href="class8-rewind-yolo.html">8.3 Rewind &amp; YOLO mode</a><a class="" href="class8-ralph-loops.html">8.4 Ralph Loops</a><div class="grp">Class 9 &middot; MCP, Skills &amp; Plugins</div><a class="" href="class9-big-three.html">9.1 The big three &amp; tools</a><a class="" href="class9-mcp-explained.html">9.2 MCP under the hood</a><a class="" href="class9-adding-mcp.html">9.3 Adding MCP servers</a><a class="" href="class9-skills.html">9.4 Skills — a simpler way</a><a class="" href="class9-skills-marketplaces.html">9.5 Skills marketplaces &amp; Agent Browser</a><a class="active" href="class9-plugins.html">9.6 Plugins &amp; your setup</a><div class="grp">Class 10 &middot; Jira → PR workflow</div><a class="" href="class10-workflow-jira-setup.html">10.1 Workflow &amp; Jira setup</a><a class="" href="class10-jira-mcp.html">10.2 Connecting Jira (MCP)</a><a class="" href="class10-github-mcp.html">10.3 GitHub repo, token &amp; MCP</a><a class="" href="class10-featuredev-plugin.html">10.4 FeatureDev &amp; the 7 stages</a><a class="" href="class10-jira-to-pr.html">10.5 Autonomy: Jira to PR</a><a class="" href="class10-debugging.html">10.6 Debugging strategies</a><div class="grp">Class 11 &middot; Build a real SaaS</div><a class="" href="class11-saas-setup.html">11.1 The SaaS blueprint</a><a class="" href="class11-claudemd-skills.html">11.2 CLAUDE.md &amp; a custom skill</a><a class="" href="class11-jira-tickets.html">11.3 Planning V1 tickets</a><a class="" href="class11-building-features.html">11.4 Building features</a><a class="" href="class11-testing-cerebras.html">11.5 Testing with Cerebras</a><a class="" href="class11-final-demo.html">11.6 Multi-user, polish &amp; victory</a><div class="grp">Class 12 &middot; Revision &amp; recap</div><a class="" href="class12-recap-journey.html">12.1 The journey so far</a><a class="" href="class12-foundations.html">12.2 Foundations recap</a><a class="" href="class12-pro-toolkit.html">12.3 The pro toolkit</a><a class="" href="class12-workflow-cheatsheet.html">12.4 Workflow &amp; cheat-sheet</a><div class="grp">Class 13 &middot; Sub-agents, hooks &amp; plugins</div><a class="" href="class13-controlled-chaos.html">13.1 Controlled chaos</a><a class="" href="class13-finally-project.html">13.2 The FiNALLY project</a><a class="" href="class13-slash-commands.html">13.3 Custom slash commands</a><a class="" href="class13-subagents.html">13.4 Agents &amp; sub-agents</a><a class="" href="class13-hooks.html">13.5 Hooks &amp; events</a><a class="" href="class13-plugins-marketplaces.html">13.6 Plugins &amp; marketplaces</a><div class="grp">Class 14 &middot; Sandboxing &amp; cloud</div><a class="" href="class14-sandboxing-intro.html">14.1 Sandboxing &amp; why it’s juicy</a><a class="" href="class14-native-sandbox.html">14.2 The native sandbox</a><a class="" href="class14-claude-on-web.html">14.3 Claude Code on the Web</a><a class="" href="class14-sprites.html">14.4 Sprites.dev sandboxes</a><a class="" href="class14-recap-cheatsheet.html">14.5 Recap &amp; cheat-sheet</a><div class="grp">Class 15 &middot; Big repos &amp; the frontier</div><a class="" href="class15-recap-demo.html">15.1 Recap &amp; the zero-shot demo</a><a class="" href="class15-large-codebases.html">15.2 Large team codebases</a><a class="" href="class15-agent-sdk.html">15.3 The Agent SDK</a><a class="" href="class15-cowork.html">15.4 Claude Cowork</a><a class="" href="class15-openclaw.html">15.5 OpenClaw sidekick</a><div class="grp">Labs</div><a class="" href="lab1-first-prompt.html">Lab 1 · One prompt, one app</a><a class="" href="lab2-kanban-agents-md.html">Lab 2 · agents.md + YOLO</a></nav><div class="grp" style="margin-top:26px">On this page</div><div class="toc"><a href="#what">What a plugin is</a><a href="#install">Installing plugins</a><a href="#decision">MCP vs Skills vs Plugins</a></div></aside><main><div class="content"><div class="reveal in">
+  <span class="daybadge d7">Class 9 · 9.6</span>
+  <h1 class="page">Plugins — and choosing the right setup</h1>
+  <p class="lede">The best-of-both building block: plugins bundle MCP servers, skills and commands behind proper marketplaces. Install a few, then land the simple rule for when to use MCP, skills or plugins.</p>
+  <div class="meta"><span>🎯 <b>Goal:</b> a clear decision rule</span><span>⏱ <b>Read:</b> 11 min</span><span>🧭 <b>Type:</b> concepts + hands-on</span></div></div>
+
+<p>Last, and best-of-both: <strong>plugins</strong>. If MCP and skills felt like a lot to navigate, plugins are
+the answer — and they lead straight into the simple decision rule that ends the day.</p>
+
+<h2 id="what"><span class="num">01</span>What a plugin is</h2>
+<div class="call def reveal"><div class="t">A bundle of everything</div>
+<p>A plugin packages features together: one or more MCP servers, skills, slash-commands, and other pieces (like
+<em>hooks</em> and <em>agents</em>, which we'll meet later). It's the highest-level idea of the three, and the
+newest — plugins arrived in <strong>October 2025</strong>.</p></div>
+<div class="diagram reveal">
+<svg viewBox="0 0 720 130" width="100%" role="img" aria-label="a plugin bundles mcp, skills, commands">
+  <style>.h{font:800 12px system-ui;fill:#fff}.n{font:700 11px system-ui;fill:#fff}</style>
+  <rect x="18" y="20" width="684" height="92" rx="16" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="2.5"/>
+  <text x="40" y="46" style="font:800 13px system-ui;fill:var(--brand-ink)">📦 PLUGIN</text>
+  <rect x="150" y="56" width="150" height="40" rx="9" fill="var(--em-d)"/><text x="225" y="81" text-anchor="middle" class="n">MCP servers</text>
+  <rect x="312" y="56" width="150" height="40" rx="9" fill="var(--violet-600)"/><text x="387" y="81" text-anchor="middle" class="n">Skills</text>
+  <rect x="474" y="56" width="120" height="40" rx="9" fill="var(--amber-500)"/><text x="534" y="81" text-anchor="middle" class="n" fill="#4a2c00">Commands</text>
+  <rect x="606" y="56" width="80" height="40" rx="9" fill="var(--violet-800)"/><text x="646" y="81" text-anchor="middle" class="n">hooks…</text>
+</svg>
+</div>
+<p>Plugins solve the discovery jankiness with proper, authoritative <strong>marketplaces</strong>, and they let
+the plugin's author make the MCP-vs-skill trade-offs for you. You <em>explicitly</em> trigger their commands by
+typing them, which removes the "will this fire?" hand-waviness of skills.</p>
+<div class="call idea reveal"><div class="t">You've already used one</div>
+<p>Remember the <strong>Ralph loop</strong> from Class 8? That was a plugin — a bundle including the
+<code class="inl">/ralph-loop</code> command. You've been a plugin user since yesterday.</p></div>
+<div class="call warn reveal"><div class="t">The trade-offs</div>
+<p>Plugins are, for now, <strong>Claude Code-only</strong> (unlike MCP and skills). They're the least
+configurable — you install the whole bundle, a broad-brush stroke, rather than mixing and matching. And it's
+best not to over-install: a pile of plugins complicates your setup.</p></div>
+
+<h2 id="install"><span class="num">02</span>Installing plugins from the marketplace</h2>
+<p>Run <code class="inl">/plugin</code> for the in-Claude experience: three tabs — <strong>Discover</strong>,
+<strong>Installed</strong>, <strong>Marketplaces</strong>. By default you're linked to the
+<code class="inl">claude-plugins-official</code> marketplace (an Anthropic GitHub repo with first-party
+<code class="inl">plugins</code> and third-party <code class="inl">external</code> ones — GitHub, GitLab,
+Playwright, Slack, Stripe, Supabase…).</p>
+<div class="code term"><div class="cbar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="fname">Claude Code · /plugin → Discover</span></div>
+<pre><span class="c"># Discover is sorted by most-installed. Space to select, i to install:</span>
+[x] front-end-design     <span class="c"># most popular — distinctive, production-grade UIs</span>
+[x] context7             <span class="c"># just wraps Upstash's Context7 MCP server</span>
+[x] code-review          <span class="c"># official PR code-review flow</span>
+[x] code-simplifier      <span class="c"># Anthropic's own agent for de-slopping code</span>
+[ ] ralph-loop           <span class="c"># the one from Class 8</span>
+<span class="c"># press i → "installed 4 plugins", then restart Claude</span></pre></div>
+<div class="call tip reveal"><div class="t">Team &amp; company marketplaces</div>
+<p>You can add other marketplaces you trust — a classic use is your <strong>company's or team's own</strong>
+marketplace, given as a GitHub address. That's how you share a curated set of plugins across an organisation.
+Add third-party marketplaces only with care, and only ones you trust.</p></div>
+<p>After restarting, <code class="inl">/context</code> shows them loaded — an MCP plugin (Context7), a
+<code class="inl">code-simplifier</code> agent, <code class="inl">front-end-design</code> and
+<code class="inl">code-review</code>. Try one with natural language — <em>"please use the code-simplifier agent
+to simplify the entire codebase"</em> — and it figures out the real name (<code class="inl">code-simplifier:code-simplifier</code>),
+runs for ~6 minutes, refactors, and reports tests passing. Note what happened: a plugin just installed an
+<strong>agent</strong> — something we haven't even covered yet — and it worked.</p>
+
+<h2 id="decision"><span class="num">03</span>MCP vs Skills vs Plugins — the decision</h2>
+<p>Everything comes together here. First, the honest scorecard:</p>
+<table class="tbl reveal">
+  <thead><tr><th></th><th>🔌 MCP</th><th>📄 Skills</th><th>📦 Plugins</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Pros</strong></td><td>Huge ecosystem; flexible; maturing marketplaces &amp; ratings.</td><td>Context-efficient; dead simple; great results; loved.</td><td>Best of both; simplest to set up; explicit commands.</td></tr>
+    <tr><td><strong>Cons</strong></td><td>Context-hungry (better now); complex to build; very granular.</td><td>Less flexible; immature discovery/marketplaces.</td><td>Claude Code-only; least configurable; easy to over-install.</td></tr>
+    <tr><td><strong>Works beyond Claude Code?</strong></td><td>Yes</td><td>Yes</td><td>No (for now)</td></tr>
+  </tbody>
+</table>
+<div class="diagram reveal">
+<svg viewBox="0 0 720 250" width="100%" role="img" aria-label="decision flow: start with plugins">
+  <style>.q{font:700 12px system-ui;fill:#fff}.a{font:700 11px system-ui;fill:var(--ink-2)}.n{font:600 10.5px system-ui;fill:var(--ink-2)}</style>
+  <rect x="250" y="14" width="220" height="46" rx="12" fill="var(--brand)"/><text x="360" y="42" text-anchor="middle" class="q">Start with PLUGINS</text>
+  <path d="M360 60 L360 84" stroke="var(--muted)" stroke-width="2" marker-end="url(#a2)"/>
+  <defs><marker id="a2" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--muted)"/></marker></defs>
+  <rect x="230" y="84" width="260" height="44" rx="10" fill="var(--surface-2)" stroke="var(--hair)"/><text x="360" y="111" text-anchor="middle" class="a">Is there a plugin that does it?</text>
+  <path d="M230 106 L120 106 L120 150" stroke="var(--em)" stroke-width="2" fill="none" marker-end="url(#a2)"/>
+  <text x="150" y="100" class="n" fill="var(--em-d)">yes → use it ✔</text>
+  <rect x="30" y="150" width="180" height="42" rx="10" fill="var(--em-d)"/><text x="120" y="176" text-anchor="middle" class="q">Install the plugin</text>
+  <path d="M490 106 L600 106 L600 150" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#a2)"/>
+  <text x="545" y="100" class="n">no / specialised ↓</text>
+  <rect x="500" y="150" width="200" height="42" rx="10" fill="var(--violet-600)"/><text x="600" y="170" text-anchor="middle" class="q">Need raw tools?</text><text x="600" y="185" text-anchor="middle" style="font:600 10px system-ui;fill:#e9deff">market data → MCP · share in team → skill</text>
+  <text x="360" y="228" text-anchor="middle" class="a">Default to plugins. Drop to MCP for specialised tools (Massive); to skills for a specific skill or team-shared expertise.</text>
+</svg>
+</div>
+<div class="call idea reveal"><div class="t">The rule, in one breath</div>
+<p><strong>Start with plugins.</strong> If a plugin does what you need, use it — you needn't care whether it's
+MCP or skills underneath. Reach for <strong>MCP directly</strong> only for specialised tools that demand it
+(live market data via Massive). Reach for a <strong>skill directly</strong> when you want a specific one (Agent
+Browser) or to share expertise across your team via Git. Even then, the simplest path is usually a plugin that
+<em>contains</em> those skills.</p></div>
+
+<div class="takeaways reveal"><h3><span class="p">✓</span> Key takeaways</h3>
+<ul>
+  <li>A <strong>plugin</strong> bundles MCP servers + skills + commands (+ hooks/agents), made discoverable via marketplaces.</li>
+  <li>Install via <code class="inl">/plugin</code> → Discover; you already used one (the Ralph loop).</li>
+  <li>Add trusted team/company marketplaces by GitHub address to share a curated set.</li>
+  <li>Trade-offs: plugins are Claude Code-only and least configurable; don't over-install.</li>
+  <li><strong>Decision:</strong> start with plugins; use MCP for specialised tools; use skills for a specific skill or team sharing.</li>
+</ul></div>
+
+<div class="call tip reveal" style="margin-top:30px"><div class="t">That's Class 9 — you're past the halfway point 🎉</div>
+<p>A giant day, digested: the tools idea, MCP end-to-end, skills and progressive disclosure, and plugins with a
+clear decision rule. We'll use all three again tomorrow and keep building on them as we move into agents. Take a
+moment — you're a good deal more of a pro than you were yesterday.</p></div>
+<div class="pager"><a href="class9-skills-marketplaces.html"><div class="l">&larr; Previous</div><div class="t">9.5 Skills marketplaces &amp; Agent Browser</div></a><a class="nx" href="class10-workflow-jira-setup.html"><div class="l">Next &rarr;</div><div class="t">10.1 Workflow &amp; Jira setup</div></a></div></div></main></div>
+<footer class="site-foot">
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <a class="brand" href="index.html"><span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="m15.5 7 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="m13.2 4.5-2.4 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".75"/></svg></span><span class="brand-text"><b>Vibe Engineering</b><small>with AI Coding Agents</small></span></a>
+      <p>A hands-on course on building and shipping real software with AI coding agents &mdash; taught at SMIT, Saylani Mass IT Training.</p>
+      <div class="foot-social">
+        <a class="icon-btn" href="https://github.com/MuhammadUzair1/" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+        <a class="icon-btn" href="https://www.linkedin.com/in/muhammaduzairkhan1/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M0 1.15C0 .51.53 0 1.18 0h13.64C15.47 0 16 .51 16 1.15v13.7c0 .64-.53 1.15-1.18 1.15H1.18C.53 16 0 15.49 0 14.85V1.15Zm4.94 12.25V6.17h-2.4v7.23h2.4Zm-1.2-8.22c.84 0 1.36-.55 1.36-1.25-.02-.71-.52-1.25-1.34-1.25-.82 0-1.36.54-1.36 1.25 0 .7.52 1.25 1.33 1.25h.01Zm4.91 8.22V9.36c0-.22.02-.43.08-.59.17-.43.57-.88 1.23-.88.87 0 1.22.66 1.22 1.64v3.87h2.4V9.25c0-2.22-1.18-3.25-2.76-3.25-1.27 0-1.85.7-2.17 1.19v.03h-.01l.01-.03V6.17h-2.4c.03.68 0 7.23 0 7.23h2.4Z"/></svg></a>
+      </div>
+    </div>
+    <div class="foot-col"><h5>Curriculum</h5><a href="class2-welcome.html"><span>02</span>Orientation &amp; first build</a><a href="class3-how-llms-work.html"><span>03</span>How LLMs really work</a><a href="class4-tooling-setup.html"><span>04</span>Your first real build</a><a href="class5-git-basics.html"><span>05</span>Git, GitHub &amp; deployment</a><a href="class6-model-choice.html"><span>06</span>Model choice &amp; the YOLO build</a><a href="class7-rise-of-claude-code.html"><span>07</span>Meet Claude Code</a><a href="class8-commands.html"><span>08</span>Commands &amp; autonomy</a></div>
+    <div class="foot-col"><h5>&nbsp;</h5><a href="class9-big-three.html"><span>09</span>MCP, Skills &amp; Plugins</a><a href="class10-workflow-jira-setup.html"><span>10</span>Jira → PR workflow</a><a href="class11-saas-setup.html"><span>11</span>Build a real SaaS</a><a href="class12-recap-journey.html"><span>12</span>Revision &amp; recap</a><a href="class13-controlled-chaos.html"><span>13</span>Sub-agents, hooks &amp; plugins</a><a href="class14-sandboxing-intro.html"><span>14</span>Sandboxing &amp; cloud</a><a href="class15-recap-demo.html"><span>15</span>Big repos &amp; the frontier</a></div>
+    <div class="foot-col"><h5>Resources</h5>
+      <a href="index.html#map">Course map</a>
+      <a href="lab1-first-prompt.html">Lab 1 · One prompt, one app</a><a href="lab2-kanban-agents-md.html">Lab 2 · agents.md + YOLO</a>
+      <a href="https://github.com/MuhammadUzair1/Vibe-Engineering-SMIT" target="_blank" rel="noopener">Course repository &#8599;</a>
+      <a href="https://github.com/MuhammadUzair1/" target="_blank" rel="noopener">Instructor on GitHub &#8599;</a>
+      <a href="https://www.linkedin.com/in/muhammaduzairkhan1/" target="_blank" rel="noopener">Instructor on LinkedIn &#8599;</a>
+    </div>
+  </div>
+  <div class="foot-bottom"><div class="foot-bottom-in">
+    <span>&copy; 2026 Vibe Engineering &middot; SMIT &mdash; Saylani Mass IT Training</span>
+    <span>Instructor: <strong>Muhammad Uzair Khan</strong></span>
+    <a href="#top" class="totop">Back to top <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </div></div>
+</footer>
+<script id="ve-chrome">
+(function(){
+  var root=document.documentElement;
+  function setT(t){root.setAttribute('data-theme',t);try{localStorage.setItem('ve-theme',t);}catch(e){}}
+  window.__toggleTheme=function(){setT(root.getAttribute('data-theme')==='dark'?'light':'dark');};
+  document.addEventListener('DOMContentLoaded',function(){
+    var tb=document.getElementById('themeBtn'); if(tb) tb.onclick=window.__toggleTheme;
+    // curriculum dropdown
+    var dd=document.getElementById('dd'),db=document.getElementById('ddBtn');
+    function ddSet(o){if(!dd)return;dd.classList.toggle('open',o);db.setAttribute('aria-expanded',o?'true':'false');}
+    if(db){db.onclick=function(ev){ev.stopPropagation();ddSet(!dd.classList.contains('open'));};}
+    document.addEventListener('click',function(ev){if(dd&&!dd.contains(ev.target))ddSet(false);});
+    // mobile drawer
+    var mb=document.getElementById('menuBtn'),mn=document.getElementById('mnav');
+    function mSet(o){if(!mn)return;mn.classList.toggle('open',o);mb.classList.toggle('open',o);
+      mb.setAttribute('aria-expanded',o?'true':'false');mb.setAttribute('aria-label',o?'Close menu':'Open menu');
+      if(o){var a=mn.querySelector('a.active');if(a)a.scrollIntoView({block:'center'});}}
+    if(mb){mb.onclick=function(){mSet(!mn.classList.contains('open'));};}
+    document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){ddSet(false);mSet(false);}});
+    // keep the current lesson visible in the sidebar
+    var sa=document.querySelector('aside.side nav a.active');
+    if(sa){var sd=sa.closest('aside');if(sd)sd.scrollTop=Math.max(0,sa.offsetTop-sd.clientHeight/3);}
+    // scroll reveal
+    var els=document.querySelectorAll('.reveal');
+    if('IntersectionObserver' in window){
+      var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}});},{threshold:.08});
+      els.forEach(function(x){io.observe(x);});
+    } else els.forEach(function(x){x.classList.add('in');});
+    // active TOC on scroll
+    var links=[].slice.call(document.querySelectorAll('.toc a'));
+    var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));}).filter(Boolean);
+    function onScroll(){
+      var y=window.scrollY+120,cur=null;
+      heads.forEach(function(h){if(h.offsetTop<=y)cur=h.id;});
+      links.forEach(function(a){a.classList.toggle('here',a.getAttribute('href')==='#'+cur);});
+    }
+    window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+    // reading progress
+    var pb=document.getElementById('prog');
+    if(pb){window.addEventListener('scroll',function(){
+      var h=document.body.scrollHeight-window.innerHeight;
+      pb.style.width=(h>0?(window.scrollY/h*100):0)+'%';
+    },{passive:true});}
+  });
+})();
+</script>
+</body></html>
